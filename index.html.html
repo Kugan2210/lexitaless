@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Lexitales</title>
+
+<style>
+body{
+  margin:0;
+  font-family:'Segoe UI',sans-serif;
+  background:linear-gradient(135deg,#141e30,#243b55);
+  color:white;
+  height:100vh;
+}
+section{
+  display:none;
+  height:100vh;
+  justify-content:center;
+  align-items:center;
+}
+.active{display:flex;}
+.card{
+  background:rgba(0,0,0,0.7);
+  padding:35px;
+  border-radius:20px;
+  width:90%;
+  max-width:650px;
+  text-align:center;
+  animation:fade .6s;
+}
+.teacher{font-size:60px;}
+.speech{
+  background:#fff;
+  color:#000;
+  padding:15px;
+  border-radius:15px;
+  margin:10px 0;
+}
+button{
+  padding:12px 26px;
+  margin:6px;
+  border:none;
+  border-radius:12px;
+  background:gold;
+  font-size:16px;
+  cursor:pointer;
+}
+input{
+  padding:12px;
+  font-size:16px;
+  border-radius:10px;
+  border:none;
+  width:70%;
+}
+.correct{background:#2ecc71;}
+.wrong{background:#e74c3c;}
+@keyframes fade{
+  from{opacity:0;transform:scale(.9);}
+  to{opacity:1;transform:scale(1);}
+}
+</style>
+</head>
+
+<body>
+
+<!-- COVER -->
+<section id="cover" class="active">
+<div class="card">
+<div class="teacher">🦉</div>
+<h1>THE LEXITALES</h1>
+<p>Grammar Adventure Game</p>
+<button onclick="go('name')">Start</button>
+</div>
+</section>
+
+<!-- NAME -->
+<section id="name">
+<div class="card">
+<div class="teacher">🦉</div>
+<div class="speech">Hello learner! What is your name?</div>
+<input id="playerName" placeholder="Enter your name">
+<br><br>
+<button onclick="saveName()">Continue</button>
+</div>
+</section>
+
+<!-- MENU -->
+<section id="menu">
+<div class="card">
+<div class="teacher">🦉</div>
+<div class="speech" id="teacherText"></div>
+<button onclick="go('levels')">Play</button>
+<p>Total Score: <span id="totalScore">0</span></p>
+</div>
+</section>
+
+<!-- LEVELS -->
+<section id="levels">
+<div class="card">
+<div class="teacher">🦉</div>
+<div class="speech">Choose your challenge!</div>
+<button onclick="start('easy')">Easy</button>
+<button onclick="start('medium')">Medium</button>
+<button onclick="start('hard')">Hard</button>
+<button onclick="go('menu')">Back</button>
+</div>
+</section>
+
+<!-- GAME -->
+<section id="game">
+<div class="card">
+<div class="teacher">🦉</div>
+<div class="speech" id="teacherSpeech"></div>
+<h2 id="levelTitle"></h2>
+<p id="question"></p>
+<div id="choices"></div>
+<p>Question <span id="qNum"></span>/10</p>
+<p>Score: <span id="score"></span> | Lives: <span id="lives"></span></p>
+</div>
+</section>
+
+<!-- GAME OVER -->
+<section id="gameover">
+<div class="card">
+<div class="teacher">🦉</div>
+<div class="speech">Don’t give up! Learning takes practice.</div>
+<h1>GAME OVER</h1>
+<p>Your Score: <span id="overScore"></span></p>
+<button onclick="go('menu')">Main Menu</button>
+</div>
+</section>
+
+<!-- END -->
+<section id="end">
+<div class="card">
+<div class="teacher">🦉</div>
+<div class="speech">Fantastic work! Level completed.</div>
+<h1>LEVEL COMPLETE</h1>
+<p>Level Score: <span id="finalScore"></span></p>
+<button onclick="go('menu')">Main Menu</button>
+</div>
+</section>
+
+<script>
+let player = localStorage.getItem("lexiName") || "";
+let level,index,score,lives,totalScore=0;
+
+const questions={
+easy:[
+{s:"The ___ is big.",o:["dog","run","quickly"],a:"dog"},
+{s:"She ___ home.",o:["blue","runs","happy"],a:"runs"},
+{s:"A ___ cat.",o:["small","slowly","sleep"],a:"small"},
+{s:"He ___ loudly.",o:["talks","blue","fast"],a:"talks"},
+{s:"A ___ ball.",o:["red","jump","run"],a:"red"},
+{s:"They ___ early.",o:["arrive","happy","soft"],a:"arrive"},
+{s:"The ___ boy.",o:["tall","run","quick"],a:"tall"},
+{s:"Birds ___.",o:["fly","blue","soft"],a:"fly"},
+{s:"She is ___ .",o:["kind","run","quickly"],a:"kind"},
+{s:"The ___ car.",o:["fast","slowly","drive"],a:"fast"}
+],
+medium:[
+{s:"The ___ fox jumped.",o:["quick","quickly","quiet"],a:"quick"},
+{s:"She spoke ___.",o:["loud","loudly","noise"],a:"loudly"},
+{s:"A ___ answer.",o:["correct","correctly","correctness"],a:"correct"},
+{s:"He runs ___.",o:["fast","faster","fastly"],a:"fast"},
+{s:"The ___ movie.",o:["boring","boringly","bored"],a:"boring"},
+{s:"She smiled ___.",o:["happy","happily","happiness"],a:"happily"},
+{s:"The ___ student.",o:["smart","smartly","smartness"],a:"smart"},
+{s:"They worked ___.",o:["hard","hardly","hardness"],a:"hard"},
+{s:"A ___ sound.",o:["loud","loudly","loudness"],a:"loud"},
+{s:"He spoke ___.",o:["polite","politely","politeness"],a:"politely"}
+],
+hard:[
+{s:"She made a ___ decision.",o:["careful","carefully","care"],a:"careful"},
+{s:"He answered ___.",o:["confident","confidently","confidence"],a:"confidently"},
+{s:"A very ___ situation.",o:["complex","complexly","complexity"],a:"complex"},
+{s:"They acted ___.",o:["brave","bravely","bravery"],a:"bravely"},
+{s:"The ___ explanation.",o:["detailed","detail","detailing"],a:"detailed"},
+{s:"She spoke ___.",o:["persuasive","persuasively","persuasion"],a:"persuasively"},
+{s:"A ___ argument.",o:["logical","logically","logic"],a:"logical"},
+{s:"He reacted ___.",o:["angry","angrily","anger"],a:"angrily"},
+{s:"The ___ performance.",o:["impressive","impressively","impression"],a:"impressive"},
+{s:"She answered ___.",o:["calm","calmly","calmness"],a:"calmly"}
+]
+};
+
+function go(id){
+document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+document.body.className="";
+}
+
+function saveName(){
+const n=document.getElementById("playerName").value.trim();
+if(!n)return alert("Please enter your name");
+player=n;
+localStorage.setItem("lexiName",n);
+document.getElementById("teacherText").innerText=`Welcome, ${player}! Let’s learn together.`;
+go('menu');
+}
+
+function start(lvl){
+level=lvl;
+index=0;
+score=0;
+lives=3;
+speak("Choose the correct word!");
+load();
+go('game');
+}
+
+function speak(t){
+document.getElementById("teacherSpeech").innerText=`🦉 Teacher: ${t}`;
+}
+
+function load(){
+const q=questions[level][index];
+document.getElementById("levelTitle").innerText=level.toUpperCase();
+document.getElementById("question").innerText=q.s;
+document.getElementById("choices").innerHTML="";
+document.getElementById("qNum").innerText=index+1;
+document.getElementById("score").innerText=score;
+document.getElementById("lives").innerText=lives;
+q.o.forEach(o=>{
+document.getElementById("choices").innerHTML+=
+`<button onclick="check('${o}')">${o}</button>`;
+});
+}
+
+function check(ans){
+const q=questions[level][index];
+if(ans===q.a){
+score+=10;
+totalScore+=10;
+speak(`Excellent, ${player}!`);
+document.body.className="correct";
+
+setTimeout(()=>{
+index++;
+if(index<10){
+load();
+}else{
+document.getElementById("finalScore").innerText=score;
+document.getElementById("totalScore").innerText=totalScore;
+go('end');
+}
+},700);
+}
+else{
+lives--;
+speak(`Oops ${player}, try again.`);
+document.body.className="wrong";
+document.getElementById("lives").innerText=lives;
+if(lives===0){
+document.getElementById("overScore").innerText=score;
+go('gameover');
+}
+}
+}
+
+if(player){
+document.getElementById("teacherText").innerText=`Welcome back, ${player}! Ready to continue?`;
+}
+</script>
+
+</body>
+</html>
